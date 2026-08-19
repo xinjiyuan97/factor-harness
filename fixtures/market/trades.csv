@@ -1,0 +1,3 @@
+event_time,receive_time,available_at,trading_date,venue,instrument_id,channel_id,sequence,source_id,source_record_id,quality_flags,trade_id,price_units,quantity_units,aggressor_side,trade_type,is_cancelled
+2026-08-13T01:30:01.000000000Z,2026-08-13T01:30:01.001000000Z,2026-08-13T01:30:01.002000000Z,2026-08-13,XSHG,1001,1,2,golden,trade-1,0,t1,1001000000,500,BUY,regular,false
+2026-08-13T01:30:02.000000000Z,2026-08-13T01:30:02.001000000Z,2026-08-13T01:30:02.002000000Z,2026-08-13,XSHG,1001,1,4,golden,trade-2,0,t2,1000000000,500,SELL,regular,false

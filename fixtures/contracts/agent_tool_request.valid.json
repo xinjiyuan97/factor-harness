@@ -1,0 +1,8 @@
+{
+  "tool": "research.get_context",
+  "request": {
+    "api_version": "1.0",
+    "run_id": "0198f2ab-1234-7abc-8def-1234567890ab",
+    "focus": ["budget", "frontier", "recent_failures", "operator_catalog"]
+  }
+}

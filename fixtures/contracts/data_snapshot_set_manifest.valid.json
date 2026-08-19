@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "snapshot_id": "0198f2ab-1234-7abc-8def-1234567890b0",
+  "members": [
+    {
+      "dataset_ref": "dataset:bars_1d@v1",
+      "snapshot_id": "0198f2ab-1234-7abc-8def-1234567890ad",
+      "manifest_hash": "blake3:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ],
+  "manifest_hash": "blake3:33d94d0c6893240c9c8bae393c239b59b5cb11693e5af8c3086563a04415d585"
+}

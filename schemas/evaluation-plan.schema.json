@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/evaluation-plan/1.0.0",
+  "title": "Factor Harness EvaluationPlan",
+  "description": "Locked metric, sample, robustness, and promotion-gate recipe.",
+  "x-fh-schema-id": "fh.evaluation-plan",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "label_spec_ref", "sample_policy", "metrics"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 128},
+    "label_spec_ref": {"$ref": "#/$defs/resource_ref"},
+    "sample_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum_coverage", "minimum_samples"],
+      "properties": {
+        "exclude_quality_flags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["OUTSIDE_SESSION", "INVALID_PRICE", "SEQUENCE_GAP", "STALE_QUOTE"]}
+        },
+        "minimum_coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "minimum_samples": {"type": "integer", "minimum": 1}
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/metric"}
+    },
+    "robustness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameter_perturbation"],
+      "properties": {
+        "slices": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 128}},
+        "parameter_perturbation": {"type": "number", "minimum": 0}
+      }
+    },
+    "hard_gates": {"type": "array", "items": {"$ref": "#/$defs/hard_gate"}}
+  },
+  "$defs": {
+    "resource_ref": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*:[^@\\s]+@[^@\\s]+$", "maxLength": 256},
+    "metric_id": {
+      "enum": ["coverage@1", "ic@1", "rank_ic@1", "quantile_return@1", "turnover@1", "subperiod_stability@1", "factor_correlation@1"]
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {"$ref": "#/$defs/metric_id"},
+        "group_by": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 128}},
+        "args": {"type": "object"}
+      }
+    },
+    "hard_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric", "op", "value"],
+      "properties": {
+        "metric": {"$ref": "#/$defs/metric_id"},
+        "op": {"enum": [">=", "<=", ">", "<", "=="]},
+        "value": {"type": "number"}
+      }
+    }
+  }
+}

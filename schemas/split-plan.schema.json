@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/split-plan/1.0.0",
+  "title": "Factor Harness SplitPlan",
+  "description": "Immutable exploration, selection, and locked-test data governance plan.",
+  "x-fh-schema-id": "fh.split-plan",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "calendar_ref", "segments", "walk_forward", "purge", "embargo"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 128},
+    "calendar_ref": {"$ref": "#/$defs/resource_ref"},
+    "segments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exploration", "selection", "locked_test"],
+      "properties": {
+        "exploration": {"$ref": "#/$defs/segment"},
+        "selection": {"$ref": "#/$defs/segment"},
+        "locked_test": {"$ref": "#/$defs/segment"}
+      }
+    },
+    "walk_forward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "train_duration", "validation_duration", "step"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "train_duration": {"$ref": "#/$defs/trading_days"},
+        "validation_duration": {"$ref": "#/$defs/trading_days"},
+        "step": {"$ref": "#/$defs/trading_days"}
+      }
+    },
+    "purge": {"$ref": "#/$defs/trading_days"},
+    "embargo": {"$ref": "#/$defs/trading_days"}
+  },
+  "$defs": {
+    "resource_ref": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*:[^@\\s]+@[^@\\s]+$", "maxLength": 256},
+    "trading_days": {"type": "string", "pattern": "^[1-9][0-9]*trading_days$"},
+    "date": {"type": "string", "format": "date"},
+    "date_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {"start": {"$ref": "#/$defs/date"}, "end": {"$ref": "#/$defs/date"}}
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ranges", "visibility"],
+      "properties": {
+        "ranges": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/date_range"}},
+        "visibility": {"enum": ["full_metrics", "policy_filtered", "release_summary"]},
+        "max_family_accesses": {"type": "integer", "minimum": 0},
+        "max_total_accesses": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

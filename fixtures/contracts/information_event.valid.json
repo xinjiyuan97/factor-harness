@@ -1,0 +1,21 @@
+{
+  "domain": "policy",
+  "event_id": "policy:pboc:2026-08-15:001",
+  "revision_seq": 1,
+  "source_id": "pboc",
+  "source_record_id": "pboc-20260815-001",
+  "published_at": "2026-08-15T01:00:00Z",
+  "received_at": "2026-08-15T01:00:00.100000000Z",
+  "available_at": "2026-08-15T01:00:00.200000000Z",
+  "effective_from": "2026-08-16T00:00:00Z",
+  "effective_to": null,
+  "status": "published",
+  "category": "monetary_policy",
+  "language": "zh",
+  "jurisdiction": "CN",
+  "authority": "PBOC",
+  "headline": "Fixture policy title",
+  "content_hash": "blake3:1111111111111111111111111111111111111111111111111111111111111111",
+  "dedup_cluster_id": "policy-cluster-001",
+  "quality_flags": 0
+}

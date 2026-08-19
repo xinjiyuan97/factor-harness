@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/event-feature-plan/1.0.0",
+  "title": "Factor Harness EventFeaturePlan",
+  "description": "Immutable policy-owned aggregation of news/policy events onto factor decision points.",
+  "x-fh-schema-id": "fh.event-feature-plan",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "resource_ref", "signal_ref", "extractor_hash", "domains", "categories", "policy_timing",
+    "aggregation", "lookback_ns", "half_life_ns", "minimum_events", "deduplicate"
+  ],
+  "properties": {
+    "resource_ref": {"type": "string", "pattern": "^event-feature:[^@\\s]+@[^@\\s]+$"},
+    "signal_ref": {"type": ["string", "null"], "maxLength": 256},
+    "extractor_hash": {
+      "oneOf": [
+        {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"},
+        {"type": "null"}
+      ]
+    },
+    "domains": {
+      "type": "array", "uniqueItems": true, "items": {"enum": ["news", "policy"]}
+    },
+    "categories": {
+      "type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 256}
+    },
+    "policy_timing": {"enum": ["announced", "effective"]},
+    "aggregation": {"enum": ["count", "sum", "mean", "max_abs", "exponential_decay"]},
+    "lookback_ns": {"type": "integer", "minimum": 1},
+    "half_life_ns": {"type": ["integer", "null"], "minimum": 1},
+    "minimum_events": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+    "deduplicate": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"aggregation": {"const": "exponential_decay"}}},
+      "then": {"properties": {"half_life_ns": {"type": "integer", "minimum": 1}}},
+      "else": {"properties": {"half_life_ns": {"type": "null"}}}
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "signal_ref": {"type": "null"},
+            "extractor_hash": {"type": "null"},
+            "aggregation": {"const": "count"}
+          },
+          "required": ["signal_ref", "extractor_hash", "aggregation"]
+        },
+        {
+        "properties": {
+            "signal_ref": {"type": "string", "minLength": 1, "maxLength": 256},
+            "extractor_hash": {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"}
+          },
+          "required": ["signal_ref", "extractor_hash"]
+        }
+      ]
+    }
+  ]
+}

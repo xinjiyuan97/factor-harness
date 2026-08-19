@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/factor-version/1.0.0",
+  "title": "Factor Harness Factor Version",
+  "description": "Immutable compiled factor identity with append-only promotion lineage and governed lifecycle health.",
+  "x-fh-schema-id": "fh.factor-version",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "version_hash", "factor_spec_hash", "plan_hash", "state", "healthy",
+    "health_reason", "promotions", "created_at", "updated_at"
+  ],
+  "properties": {
+    "id": {"$ref": "#/$defs/object_id"},
+    "version_hash": {"$ref": "#/$defs/content_hash"},
+    "factor_spec_hash": {"$ref": "#/$defs/content_hash"},
+    "plan_hash": {"$ref": "#/$defs/content_hash"},
+    "state": {"enum": ["active", "deprecated", "archived"]},
+    "healthy": {"type": "boolean"},
+    "health_reason": {"type": ["string", "null"]},
+    "promotions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/promotion"}
+    },
+    "created_at": {"$ref": "#/$defs/timestamp"},
+    "updated_at": {"$ref": "#/$defs/timestamp"}
+  },
+  "$defs": {
+    "object_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "content_hash": {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"},
+    "timestamp": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "evidence_lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id", "experiment_id", "artifact_manifest_hash", "split_plan_hash",
+        "evaluation_plan_hash", "simulation_policy_hash", "engine_build_id", "view"
+      ],
+      "properties": {
+        "evidence_id": {"$ref": "#/$defs/object_id"},
+        "experiment_id": {"$ref": "#/$defs/object_id"},
+        "artifact_manifest_hash": {"$ref": "#/$defs/content_hash"},
+        "split_plan_hash": {"$ref": "#/$defs/content_hash"},
+        "evaluation_plan_hash": {"$ref": "#/$defs/content_hash"},
+        "simulation_policy_hash": {
+          "anyOf": [{"$ref": "#/$defs/content_hash"}, {"type": "null"}]
+        },
+        "engine_build_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "view": {"enum": ["exploration", "selection", "locked_test"]}
+      }
+    },
+    "promotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id", "candidate_id", "decision_id", "snapshot_id", "evidence", "created_at"
+      ],
+      "properties": {
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "candidate_id": {"$ref": "#/$defs/object_id"},
+        "decision_id": {"$ref": "#/$defs/object_id"},
+        "snapshot_id": {"$ref": "#/$defs/object_id"},
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/evidence_lineage"}
+        },
+        "created_at": {"$ref": "#/$defs/timestamp"}
+      }
+    }
+  }
+}

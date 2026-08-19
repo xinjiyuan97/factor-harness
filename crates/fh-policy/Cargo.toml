@@ -1,0 +1,18 @@
+[package]
+name = "fh-policy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+blake3.workspace = true
+fh-eval = { path = "../fh-eval" }
+fh-experiment = { path = "../fh-experiment" }
+fh-types = { path = "../fh-types" }
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "snapshot_id": "0198f2ab-1234-7abc-8def-1234567890ad",
+  "dataset_ref": "dataset:bars_1d@v1",
+  "dataset_schema_fingerprint": "blake3:1111111111111111111111111111111111111111111111111111111111111111",
+  "state": "sealed",
+  "created_at": "2026-08-14T10:00:00Z",
+  "sealed_at": "2026-08-14T10:10:00Z",
+  "calendar_ref": "calendar:xshg_xshe@2026.1",
+  "instrument_master_snapshot_id": "0198f2ab-1234-7abc-8def-1234567890ae",
+  "ordering": ["event_time", "instrument_id"],
+  "partitions": [
+    {
+      "uri": "data/bars_1d/schema=1/venue=XSHG/trading_date=2026-08-13/part-0000.parquet",
+      "content_hash": "blake3:2222222222222222222222222222222222222222222222222222222222222222",
+      "size_bytes": 1024,
+      "row_count": 2,
+      "min_event_time": "2026-08-13T07:00:00Z",
+      "max_event_time": "2026-08-13T07:00:00Z",
+      "partition_values": {"venue": "XSHG", "trading_date": "2026-08-13"}
+    }
+  ],
+  "quality_report_ref": "blake3:3333333333333333333333333333333333333333333333333333333333333333",
+  "manifest_hash": "blake3:4444444444444444444444444444444444444444444444444444444444444444"
+}

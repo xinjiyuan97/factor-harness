@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/agent-tool-request/1.4.0",
+  "title": "Factor Harness Agent Tool Request",
+  "description": "Transport envelope for strict, path-free Agent tool requests.",
+  "x-fh-schema-id": "fh.agent-tool-request",
+  "x-fh-schema-version": "1.4.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tool", "request"],
+  "properties": {
+    "tool": {
+      "enum": [
+        "research.get_context",
+        "information.summary",
+        "memory.search",
+        "candidate.compile",
+        "mining.optimize",
+        "mining.advance",
+        "mining.analyze_novelty",
+        "mining.fit_model",
+        "hft.replay",
+        "hft.simulate",
+        "experiment.screen",
+        "experiment.evaluate",
+        "experiment.get",
+        "candidate.decide",
+        "research.checkpoint",
+        "research.finish",
+        "research.pause",
+        "research.resume",
+        "report.generate"
+      ]
+    },
+    "request": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"tool": {"const": "research.get_context"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/get_context"}}}},
+    {"if": {"properties": {"tool": {"const": "information.summary"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/information_summary"}}}},
+    {"if": {"properties": {"tool": {"const": "memory.search"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/memory_search"}}}},
+    {"if": {"properties": {"tool": {"const": "candidate.compile"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/candidate_compile"}}}},
+    {"if": {"properties": {"tool": {"const": "mining.optimize"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/mining_optimize"}}}},
+    {"if": {"properties": {"tool": {"const": "mining.advance"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/mining_advance"}}}},
+    {"if": {"properties": {"tool": {"const": "mining.analyze_novelty"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/mining_analyze_novelty"}}}},
+    {"if": {"properties": {"tool": {"const": "mining.fit_model"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/mining_fit_model"}}}},
+    {"if": {"properties": {"tool": {"const": "hft.replay"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/hft_replay"}}}},
+    {"if": {"properties": {"tool": {"const": "hft.simulate"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/hft_simulate"}}}},
+    {"if": {"properties": {"tool": {"const": "experiment.screen"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/screen"}}}},
+    {"if": {"properties": {"tool": {"const": "experiment.evaluate"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/evaluate"}}}},
+    {"if": {"properties": {"tool": {"const": "experiment.get"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/get_experiment"}}}},
+    {"if": {"properties": {"tool": {"const": "candidate.decide"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/decide"}}}},
+    {"if": {"properties": {"tool": {"const": "research.checkpoint"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/checkpoint"}}}},
+    {"if": {"properties": {"tool": {"const": "research.finish"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/finish"}}}},
+    {"if": {"properties": {"tool": {"enum": ["research.pause", "research.resume"]}}}, "then": {"properties": {"request": {"$ref": "#/$defs/lifecycle"}}}},
+    {"if": {"properties": {"tool": {"const": "report.generate"}}}, "then": {"properties": {"request": {"$ref": "#/$defs/report"}}}}
+  ],
+  "$defs": {
+    "api_version": {"const": "1.0"},
+    "object_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "content_hash": {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"},
+    "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 256},
+    "get_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "focus": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 64}}
+      }
+    },
+    "memory_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "family_fingerprint": {"$ref": "#/$defs/content_hash"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100}
+      }
+    },
+    "information_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "summary_plan_ref"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "summary_plan_ref": {
+          "type": "string",
+          "pattern": "^information-summary:[^@\\s]+@[^@\\s]+$"
+        }
+      }
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mechanism", "expected_sign", "horizon", "falsification"],
+      "properties": {
+        "mechanism": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "expected_sign": {"enum": ["positive", "negative", "nonlinear", "unknown"]},
+        "horizon": {"type": "string", "pattern": "^[1-9][0-9]*(ns|us|ms|s|m|h|d)$"},
+        "regime": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 64}},
+        "falsification": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "mechanism_tags": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 64}}
+      }
+    },
+    "candidate_compile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "hypothesis", "factor_spec", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "hypothesis": {"$ref": "#/$defs/hypothesis"},
+        "factor_spec": {"type": "object"},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "mining_optimize": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "base_factor_spec", "search_plan", "screen_plan_ref", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "base_factor_spec": {"type": "object"},
+        "search_plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "strategy", "domains", "max_trials"],
+          "properties": {
+            "schema_version": {"const": "1.0"},
+            "strategy": {"$ref": "#/$defs/mining_strategy"},
+            "domains": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$", "maxLength": 128},
+              "additionalProperties": {"$ref": "#/$defs/parameter_domain"}
+            },
+            "max_trials": {"type": "integer", "minimum": 1, "maximum": 100000}
+          }
+        },
+        "screen_plan_ref": {"type": "string", "pattern": "^screen:[^@\\s]+@[^@\\s]+$"},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "mining_strategy": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"const": "grid"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "seed"], "properties": {"kind": {"const": "random"}, "seed": {"type": "integer", "minimum": 0}}},
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "seed", "reduction_factor", "min_resource", "max_resource"],
+          "properties": {
+            "kind": {"const": "successive_halving"},
+            "seed": {"type": "integer", "minimum": 0},
+            "reduction_factor": {"type": "integer", "minimum": 2},
+            "min_resource": {"type": "integer", "minimum": 1},
+            "max_resource": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    },
+    "mining_advance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "study_id", "expected_current_rung", "screen_plan_ref", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "study_id": {"$ref": "#/$defs/object_id"},
+        "expected_current_rung": {"type": "integer", "minimum": 0},
+        "screen_plan_ref": {"type": "string", "pattern": "^screen:[^@\\s]+@[^@\\s]+$"},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "mining_analyze_novelty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "study_id", "novelty_plan_ref", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "study_id": {"$ref": "#/$defs/object_id"},
+        "novelty_plan_ref": {"type": "string", "pattern": "^novelty:[^@\\s]+@[^@\\s]+$"},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "mining_fit_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "study_id", "model_plan_ref", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "study_id": {"$ref": "#/$defs/object_id"},
+        "model_plan_ref": {"type": "string", "pattern": "^model:[^@\\s]+@[^@\\s]+$"},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "hft_replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "candidate_id", "batch_evidence_id", "replay_plan_ref", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "candidate_id": {"$ref": "#/$defs/object_id"},
+        "batch_evidence_id": {"$ref": "#/$defs/object_id"},
+        "replay_plan_ref": {"type": "string", "pattern": "^replay:[^@\\s]+@[^@\\s]+$"},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "hft_simulate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "candidate_id", "replay_evidence_id", "simulation_plan_ref", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "candidate_id": {"$ref": "#/$defs/object_id"},
+        "replay_evidence_id": {"$ref": "#/$defs/object_id"},
+        "simulation_plan_ref": {"type": "string", "pattern": "^simulation:[^@\\s]+@[^@\\s]+$"},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "parameter_domain": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["type", "values"], "properties": {"type": {"const": "bool"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "boolean"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "values"], "properties": {"type": {"const": "int"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "values"], "properties": {"type": {"const": "float"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "number"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "values"], "properties": {"type": {"const": "string"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "maxLength": 256}}}},
+        {"type": "object", "additionalProperties": false, "required": ["type", "values"], "properties": {"type": {"const": "duration"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9]+(ns|us|ms|s|m|h|d)$"}}}}
+      ]
+    },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "candidate_id", "screen_plan_ref", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "candidate_id": {"$ref": "#/$defs/object_id"},
+        "screen_plan_ref": {"type": "string", "pattern": "^screen:[^@\\s]+@[^@\\s]+$"},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "evaluate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "candidate_id", "level", "evidence_refs", "reason", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "candidate_id": {"$ref": "#/$defs/object_id"},
+        "level": {"enum": ["selection", "locked_test"]},
+        "evidence_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/object_id"}},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "get_experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "experiment_id"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "experiment_id": {"$ref": "#/$defs/object_id"}
+      }
+    },
+    "decide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "candidate_id", "action", "evidence_refs", "reasoning_summary", "confidence", "agent_round", "context_digest", "no_improvement_rounds", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "candidate_id": {"$ref": "#/$defs/object_id"},
+        "action": {"enum": ["refine", "reject", "request_selection", "request_promotion", "stop"]},
+        "evidence_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/object_id"}},
+        "reasoning_summary": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "next_hypothesis_delta": {"type": ["string", "null"], "maxLength": 4096},
+        "confidence": {"enum": ["low", "medium", "high"]},
+        "agent_round": {"type": "integer", "minimum": 1},
+        "context_digest": {"$ref": "#/$defs/content_hash"},
+        "no_improvement_rounds": {"type": "integer", "minimum": 0},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "round", "context_digest", "last_decision_id", "no_improvement_rounds", "state"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "round": {"type": "integer", "minimum": 0},
+        "context_digest": {"$ref": "#/$defs/content_hash"},
+        "last_decision_id": {"oneOf": [{"$ref": "#/$defs/object_id"}, {"type": "null"}]},
+        "no_improvement_rounds": {"type": "integer", "minimum": 0},
+        "state": {"enum": ["running", "paused"]}
+      }
+    },
+    "finish": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "state", "reason", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "state": {"enum": ["completed", "budget_exhausted", "failed"]},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id", "reason", "idempotency_key"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "idempotency_key": {"$ref": "#/$defs/idempotency_key"}
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_version", "run_id"],
+      "properties": {
+        "api_version": {"$ref": "#/$defs/api_version"},
+        "run_id": {"$ref": "#/$defs/object_id"}
+      }
+    }
+  }
+}

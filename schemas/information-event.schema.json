@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/information-event/1.0.0",
+  "title": "Factor Harness InformationEvent",
+  "description": "One immutable knowledge-time revision of a news or policy event.",
+  "x-fh-schema-id": "fh.information-event",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain", "event_id", "revision_seq", "source_id", "source_record_id",
+    "published_at", "received_at", "available_at", "effective_from", "effective_to",
+    "status", "category", "language", "jurisdiction", "authority", "headline",
+    "content_hash", "dedup_cluster_id", "quality_flags"
+  ],
+  "properties": {
+    "domain": {"enum": ["news", "policy"]},
+    "event_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "revision_seq": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+    "source_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "source_record_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "published_at": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "received_at": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "available_at": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "effective_from": {"oneOf": [{"type": "string", "format": "date-time", "pattern": "Z$"}, {"type": "null"}]},
+    "effective_to": {"oneOf": [{"type": "string", "format": "date-time", "pattern": "Z$"}, {"type": "null"}]},
+    "status": {"enum": ["published", "corrected", "retracted"]},
+    "category": {"type": "string", "minLength": 1, "maxLength": 256},
+    "language": {"type": ["string", "null"], "maxLength": 64},
+    "jurisdiction": {"type": ["string", "null"], "maxLength": 128},
+    "authority": {"type": ["string", "null"], "maxLength": 256},
+    "headline": {"type": ["string", "null"], "maxLength": 16384},
+    "content_hash": {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"},
+    "dedup_cluster_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "quality_flags": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+  }
+}

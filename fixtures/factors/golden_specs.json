@@ -1,0 +1,131 @@
+[
+  {
+    "schema_version": "1.0", "name": "momentum_2d", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["close_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "value", "op": "return@1", "inputs": ["close"], "args": {"periods": 2}}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "propagate",
+    "output": {"name": "value", "dtype": "float64", "unit": "return", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "reversal_2d", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["close_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "ret", "op": "return@1", "inputs": ["close"], "args": {"periods": 2}},
+      {"id": "value", "op": "negate@1", "inputs": ["ret"]}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "propagate",
+    "output": {"name": "value", "dtype": "float64", "unit": "return", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "volatility_3d", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["close_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "ret", "op": "return@1", "inputs": ["close"], "args": {"periods": 1}},
+      {"id": "value", "op": "rolling_std@1", "inputs": ["ret"], "args": {"periods": 3}}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "skip_window",
+    "output": {"name": "value", "dtype": "float64", "unit": "return", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "moving_average_3d", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["close_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "value", "op": "rolling_mean@1", "inputs": ["close"], "args": {"periods": 3}}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "propagate",
+    "output": {"name": "value", "dtype": "float64", "unit": "price", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "intraday_range", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["high_units", "low_units", "close_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "high", "op": "input@1", "args": {"source": "bars", "field": "high_units"}},
+      {"id": "low", "op": "input@1", "args": {"source": "bars", "field": "low_units"}},
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "range", "op": "sub@1", "inputs": ["high", "low"]},
+      {"id": "value", "op": "safe_div@1", "inputs": ["range", "close"]}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "propagate",
+    "output": {"name": "value", "dtype": "float64", "unit": "dimensionless", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "volume_surge_3d", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["volume_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "volume", "op": "input@1", "args": {"source": "bars", "field": "volume_units"}},
+      {"id": "average", "op": "rolling_mean@1", "inputs": ["volume"], "args": {"periods": 3}},
+      {"id": "value", "op": "safe_div@1", "inputs": ["volume", "average"]}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "propagate",
+    "output": {"name": "value", "dtype": "float64", "unit": "dimensionless", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "notional_turnover", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["close_units", "volume_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "volume", "op": "input@1", "args": {"source": "bars", "field": "volume_units"}},
+      {"id": "value", "op": "turnover@1", "inputs": ["close", "volume"]}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "propagate",
+    "output": {"name": "value", "dtype": "float64", "unit": "currency", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "log_return_1d", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["close_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "value", "op": "log_return@1", "inputs": ["close"], "args": {"periods": 1}}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "propagate",
+    "output": {"name": "value", "dtype": "float64", "unit": "return", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "price_zscore_3d", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["close_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "value", "op": "zscore_ts@1", "inputs": ["close"], "args": {"periods": 3}}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "skip_window",
+    "output": {"name": "value", "dtype": "float64", "unit": "dimensionless", "domain": "per_instrument"}
+  },
+  {
+    "schema_version": "1.0", "name": "momentum_rank_2d", "namespace": "golden.daily",
+    "clock": {"kind": "bar", "interval": "1d", "phase": "close"},
+    "universe_ref": "universe:golden@v1",
+    "inputs": [{"alias": "bars", "dataset_ref": "dataset:bars_1d@v1", "fields": ["close_units"]}],
+    "expression": {"root": "value", "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "ret", "op": "return@1", "inputs": ["close"], "args": {"periods": 2}},
+      {"id": "value", "op": "rank_cs@1", "inputs": ["ret"]}
+    ]},
+    "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+    "null_policy": "propagate",
+    "output": {"name": "value", "dtype": "float64", "unit": "dimensionless", "domain": "cross_section"}
+  }
+]

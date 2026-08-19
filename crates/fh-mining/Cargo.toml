@@ -1,0 +1,16 @@
+[package]
+name = "fh-mining"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+fh-compiler = { path = "../fh-compiler" }
+fh-ir = { path = "../fh-ir" }
+fh-types = { path = "../fh-types" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "name": "cn_equity_walk_forward",
+  "calendar_ref": "calendar:xshg@v1",
+  "segments": {
+    "exploration": {
+      "ranges": [{"start": "2020-01-01", "end": "2023-01-01"}],
+      "visibility": "full_metrics"
+    },
+    "selection": {
+      "ranges": [{"start": "2023-01-01", "end": "2024-01-01"}],
+      "visibility": "policy_filtered",
+      "max_family_accesses": 3,
+      "max_total_accesses": 20
+    },
+    "locked_test": {
+      "ranges": [{"start": "2024-01-01", "end": "2025-01-01"}],
+      "visibility": "release_summary",
+      "max_family_accesses": 1,
+      "max_total_accesses": 5
+    }
+  },
+  "walk_forward": {
+    "enabled": true,
+    "train_duration": "252trading_days",
+    "validation_duration": "63trading_days",
+    "step": "21trading_days"
+  },
+  "purge": "5trading_days",
+  "embargo": "5trading_days"
+}

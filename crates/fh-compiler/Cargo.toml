@@ -1,0 +1,18 @@
+[package]
+name = "fh-compiler"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+arrow-schema.workspace = true
+fh-data = { path = "../fh-data" }
+fh-ir = { path = "../fh-ir" }
+fh-operators = { path = "../fh-operators" }
+fh-types = { path = "../fh-types" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

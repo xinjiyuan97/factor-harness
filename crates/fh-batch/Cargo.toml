@@ -1,0 +1,27 @@
+[package]
+name = "fh-batch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+arrow-array.workspace = true
+arrow-buffer.workspace = true
+arrow-schema.workspace = true
+arrow-select.workspace = true
+blake3.workspace = true
+fh-compiler = { path = "../fh-compiler" }
+fh-data = { path = "../fh-data" }
+fh-ir = { path = "../fh-ir" }
+fh-operators = { path = "../fh-operators" }
+fh-types = { path = "../fh-types" }
+parquet.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

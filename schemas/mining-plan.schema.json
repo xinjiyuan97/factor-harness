@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/mining-plan/1.0.0",
+  "title": "Factor Harness MiningPlan",
+  "description": "Finite typed parameter space and deterministic optimizer strategy.",
+  "x-fh-schema-id": "fh.mining-plan",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "strategy", "domains", "max_trials"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "strategy": {"$ref": "#/$defs/strategy"},
+    "domains": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$", "maxLength": 128},
+      "additionalProperties": {"$ref": "#/$defs/domain"}
+    },
+    "max_trials": {"type": "integer", "minimum": 1, "maximum": 100000}
+  },
+  "$defs": {
+    "strategy": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {"kind": {"const": "grid"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "seed"],
+          "properties": {
+            "kind": {"const": "random"},
+            "seed": {"type": "integer", "minimum": 0}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "seed", "reduction_factor", "min_resource", "max_resource"],
+          "properties": {
+            "kind": {"const": "successive_halving"},
+            "seed": {"type": "integer", "minimum": 0},
+            "reduction_factor": {"type": "integer", "minimum": 2},
+            "min_resource": {"type": "integer", "minimum": 1},
+            "max_resource": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    },
+    "domain": {
+      "oneOf": [
+        {"$ref": "#/$defs/bool_domain"},
+        {"$ref": "#/$defs/int_domain"},
+        {"$ref": "#/$defs/float_domain"},
+        {"$ref": "#/$defs/string_domain"},
+        {"$ref": "#/$defs/duration_domain"}
+      ]
+    },
+    "bool_domain": {
+      "type": "object", "additionalProperties": false, "required": ["type", "values"],
+      "properties": {"type": {"const": "bool"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "boolean"}}}
+    },
+    "int_domain": {
+      "type": "object", "additionalProperties": false, "required": ["type", "values"],
+      "properties": {"type": {"const": "int"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer"}}}
+    },
+    "float_domain": {
+      "type": "object", "additionalProperties": false, "required": ["type", "values"],
+      "properties": {"type": {"const": "float"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "number"}}}
+    },
+    "string_domain": {
+      "type": "object", "additionalProperties": false, "required": ["type", "values"],
+      "properties": {"type": {"const": "string"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "maxLength": 256}}}
+    },
+    "duration_domain": {
+      "type": "object", "additionalProperties": false, "required": ["type", "values"],
+      "properties": {"type": {"const": "duration"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9]+(ns|us|ms|s|m|h|d)$"}}}
+    }
+  }
+}

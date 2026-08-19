@@ -1,0 +1,14 @@
+{
+  "fh.market.bars": "blake3:2236223df66ea42ccc92d80ff86384d2569b11c69306355fdeb6864dcad07d2b",
+  "fh.market.corporate-actions": "blake3:e48bb5dc39d84d971eb88481273c59cb0bfe57bf3a0d529b238be5a7419e2b91",
+  "fh.market.fundamentals-pit": "blake3:5cc230657fc02f249ebd6a5de02feb7b2215c3bc09cd4d9b4c610bc743e8dc3c",
+  "fh.market.instrument-master": "blake3:c4a13244175584bbd4e6f910d1e271564a2a20daa2cc67f2cc44b60df1a2f03f",
+  "fh.market.quotes": "blake3:38a91c2e06de2e1bd96176110a96b6f45610601d52c2f1a5e8ccb61adccc06bc",
+  "fh.market.trades": "blake3:37adffa313c34aa05fa33b332dce047dfbd76741fe7871ad6820fba682946da1",
+  "fh.market.universe-membership": "blake3:a998085d71f2692bbd2247423e36c40e622b5be30ccbf1b22b8bfa6f7734944b",
+  "fh.information.event-entity-links": "blake3:3be5c911acf6042b0ebe816e73daa859980205bcbc585e594543dbb9edcc849d",
+  "fh.information.event-features": "blake3:937b9586a5dca3293772d43d0855fa1b044c01feed3608dec97b8372c047e972",
+  "fh.information.event-signals": "blake3:368539bfc50107066da3f16e6d16457f342a9507a369c32487e820a014becb66",
+  "fh.information.news-events": "blake3:3654befff1eba09e9d3cf4d49b0cbfc4ded86c59ddeae09c5c61009a45fc4711",
+  "fh.information.policy-events": "blake3:4f1126065e223476da1c21cb19ab5cbb6c7279975e4bedae7ede8247387207fd"
+}

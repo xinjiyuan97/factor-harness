@@ -1,0 +1,31 @@
+[package]
+name = "fh-agent-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+arrow-array.workspace = true
+arrow-schema.workspace = true
+fh-batch = { path = "../fh-batch" }
+fh-compiler = { path = "../fh-compiler" }
+fh-data = { path = "../fh-data" }
+fh-eval = { path = "../fh-eval" }
+fh-experiment = { path = "../fh-experiment" }
+fh-ir = { path = "../fh-ir" }
+fh-labels = { path = "../fh-labels" }
+fh-mining = { path = "../fh-mining" }
+fh-policy = { path = "../fh-policy" }
+fh-replay = { path = "../fh-replay" }
+fh-sim = { path = "../fh-sim" }
+fh-types = { path = "../fh-types" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

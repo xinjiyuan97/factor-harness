@@ -1,0 +1,13 @@
+{
+  "resource_ref": "event-feature:policy-sentiment-1d@v1",
+  "signal_ref": "policy_sentiment@1",
+  "extractor_hash": "blake3:2222222222222222222222222222222222222222222222222222222222222222",
+  "domains": ["policy"],
+  "categories": ["monetary_policy"],
+  "policy_timing": "announced",
+  "aggregation": "exponential_decay",
+  "lookback_ns": 86400000000000,
+  "half_life_ns": 21600000000000,
+  "minimum_events": 1,
+  "deduplicate": true
+}

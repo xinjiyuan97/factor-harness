@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "name": "price-momentum",
+  "version": "1.0.0",
+  "description": "挖掘中期价格延续及其状态依赖的量价因子。",
+  "domains": ["daily", "minute", "price_volume"],
+  "mechanism_tags": ["momentum", "trend", "underreaction"],
+  "allowed_tools": [
+    "memory.search",
+    "candidate.compile",
+    "mining.optimize",
+    "mining.advance",
+    "mining.analyze_novelty",
+    "mining.fit_model",
+    "experiment.screen",
+    "experiment.evaluate",
+    "experiment.get",
+    "candidate.decide",
+    "research.finish",
+    "report.generate"
+  ],
+  "required_capabilities": [
+    "research:get_context",
+    "memory:search",
+    "candidate:compile",
+    "mining:optimize",
+    "mining:analyze",
+    "mining:fit_model",
+    "experiment:screen",
+    "experiment:selection",
+    "candidate:decide",
+    "report:generate"
+  ],
+  "resource_refs": [],
+  "instructions": "从投资者反应不足、信息扩散或趋势承载机制提出可证伪假设。明确预期方向、预测周期、流动性或波动状态和否证条件。窗口、衰减和阈值交给 mining.optimize，不要由模型枚举后只报告最优值。先读取历史失败，再编译 FactorSpec；只依据 Rust Evidence 选择 reject、refine、selection 或 promotion。重点检查截面暴露、换手、子区间稳定性和与已有因子的相关性。"
+}

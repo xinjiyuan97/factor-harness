@@ -1,0 +1,17 @@
+[package]
+name = "fh-sim"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+fh-replay = { path = "../fh-replay" }
+fh-types = { path = "../fh-types" }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+fh-ir = { path = "../fh-ir" }
+
+[lints]
+workspace = true

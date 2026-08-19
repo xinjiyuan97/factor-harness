@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/artifact-manifest/1.0.0",
+  "title": "Factor Harness Artifact Manifest",
+  "x-fh-schema-id": "fh.artifact-manifest",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_type", "experiment_id", "attempt_id", "inputs", "outputs", "complete", "manifest_hash"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_type": {"enum": ["factor_values", "labels", "evaluation", "experiment_result", "research_report", "checkpoint"]},
+    "experiment_id": {"$ref": "#/$defs/object_id"},
+    "attempt_id": {"$ref": "#/$defs/object_id"},
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_manifest_hash", "plan_hash", "split_plan_hash", "evaluation_plan_hash", "engine_build_id"],
+      "properties": {
+        "snapshot_manifest_hash": {"$ref": "#/$defs/content_hash"},
+        "plan_hash": {"$ref": "#/$defs/content_hash"},
+        "split_plan_hash": {"$ref": "#/$defs/content_hash"},
+        "evaluation_plan_hash": {"$ref": "#/$defs/content_hash"},
+        "simulation_policy_hash": {"$ref": "#/$defs/content_hash"},
+        "engine_build_id": {"type": "string", "minLength": 1, "maxLength": 256}
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/output"}
+    },
+    "complete": {"const": true},
+    "manifest_hash": {"$ref": "#/$defs/content_hash"}
+  },
+  "$defs": {
+    "object_id": {"type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "content_hash": {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"},
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "content_hash", "uri", "size_bytes"],
+      "properties": {
+        "role": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "content_hash": {"$ref": "#/$defs/content_hash"},
+        "uri": {"type": "string", "minLength": 1, "maxLength": 2048, "not": {"pattern": "^(~|/|[A-Za-z]:\\\\)"}},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "row_count": {"type": "integer", "minimum": 0},
+        "schema_fingerprint": {"$ref": "#/$defs/content_hash"}
+      }
+    }
+  }
+}

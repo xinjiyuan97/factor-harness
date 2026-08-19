@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "name": "forward_mid_5m",
+  "clock": {"kind": "event"},
+  "observation_price": {"kind": "mid"},
+  "horizon": {"kind": "calendar_time", "duration": "5m"},
+  "target_price": {"kind": "next_executable", "side": "exit"},
+  "return_kind": "log",
+  "session_crossing": "invalidate",
+  "censor_policy": "mark_invalid",
+  "minimum_quote_age": "0ns"
+}

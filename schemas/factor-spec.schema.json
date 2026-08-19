@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/factor-spec/1.0.0",
+  "title": "Factor Harness FactorSpec",
+  "description": "Declarative, agent-safe factor definition. Derived hashes and execution fields are intentionally excluded.",
+  "x-fh-schema-id": "fh.factor-spec",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "namespace",
+    "clock",
+    "inputs",
+    "expression",
+    "availability",
+    "output"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z][a-z0-9_]*$"},
+    "namespace": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z][a-z0-9_.-]*$"},
+    "description": {"type": "string", "maxLength": 4096},
+    "origin": {"$ref": "#/$defs/origin"},
+    "hypothesis_ref": {"$ref": "#/$defs/object_id"},
+    "clock": {"$ref": "#/$defs/clock"},
+    "universe_ref": {"$ref": "#/$defs/resource_ref"},
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {"$ref": "#/$defs/input"}
+    },
+    "parameters": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"$ref": "#/$defs/parameter"}
+    },
+    "expression": {"$ref": "#/$defs/expression"},
+    "availability": {"$ref": "#/$defs/availability"},
+    "null_policy": {
+      "enum": ["propagate", "skip_window", "fill_constant", "fill_forward", "reject"]
+    },
+    "warmup": {"$ref": "#/$defs/warmup"},
+    "output": {"$ref": "#/$defs/output"},
+    "resource_limits": {"$ref": "#/$defs/resource_limits"},
+    "tags": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 64}
+    }
+  },
+  "$defs": {
+    "object_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "resource_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 256,
+      "pattern": "^[a-z][a-z0-9_-]*:[^@\\s]+@[^@\\s]+$"
+    },
+    "duration": {
+      "type": "string",
+      "pattern": "^(0ns|[1-9][0-9]*(ns|us|ms|s|m|h|d))$"
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["human", "agent", "import", "optimizer"]},
+        "research_run_id": {"$ref": "#/$defs/object_id"},
+        "actor": {"type": "string", "maxLength": 256}
+      }
+    },
+    "clock": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "interval", "phase"],
+          "properties": {
+            "kind": {"const": "bar"},
+            "interval": {"$ref": "#/$defs/duration"},
+            "phase": {"enum": ["start", "end", "open", "close"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "event_types", "emit"],
+          "properties": {
+            "kind": {"const": "event"},
+            "event_types": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"enum": ["trade", "quote", "book_delta"]}
+            },
+            "emit": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind"],
+              "properties": {
+                "kind": {"enum": ["each_event", "interval", "signal"]},
+                "every": {"$ref": "#/$defs/duration"}
+              },
+              "allOf": [
+                {
+                  "if": {"properties": {"kind": {"const": "interval"}}},
+                  "then": {"required": ["every"]}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "sample_kind"],
+          "properties": {
+            "kind": {"const": "sample"},
+            "sample_kind": {"enum": ["time", "event_count", "volume", "dollar", "imbalance"]},
+            "threshold": {"type": "number", "exclusiveMinimum": 0}
+          }
+        }
+      ]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alias", "dataset_ref", "fields"],
+      "properties": {
+        "alias": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 64},
+        "dataset_ref": {"$ref": "#/$defs/resource_ref"},
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 128}
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": {"enum": ["bool", "int", "float", "string", "duration"]},
+        "value": {}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "bool"}}}, "then": {"properties": {"value": {"type": "boolean"}}}},
+        {"if": {"properties": {"type": {"const": "int"}}}, "then": {"properties": {"value": {"type": "integer"}}}},
+        {"if": {"properties": {"type": {"const": "float"}}}, "then": {"properties": {"value": {"type": "number"}}}},
+        {"if": {"properties": {"type": {"const": "string"}}}, "then": {"properties": {"value": {"type": "string"}}}},
+        {"if": {"properties": {"type": {"const": "duration"}}}, "then": {"properties": {"value": {"$ref": "#/$defs/duration"}}}}
+      ]
+    },
+    "expression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "nodes"],
+      "properties": {
+        "root": {"$ref": "#/$defs/node_id"},
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1024,
+          "items": {"$ref": "#/$defs/node"}
+        }
+      }
+    },
+    "node_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$", "maxLength": 64},
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "op"],
+      "properties": {
+        "id": {"$ref": "#/$defs/node_id"},
+        "op": {"type": "string", "pattern": "^[a-z][a-z0-9_]*@[1-9][0-9]*$"},
+        "inputs": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {"$ref": "#/$defs/node_id"}
+        },
+        "args": {"type": "object"}
+      }
+    },
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_delay", "late_data_policy"],
+      "properties": {
+        "decision_delay": {"$ref": "#/$defs/duration"},
+        "late_data_policy": {"enum": ["reject", "ignore", "reorder_within_watermark"]},
+        "watermark": {"$ref": "#/$defs/duration"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"late_data_policy": {"const": "reorder_within_watermark"}}},
+          "then": {"required": ["watermark"]}
+        }
+      ]
+    },
+    "warmup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_observations": {"type": "integer", "minimum": 0},
+        "min_duration": {"$ref": "#/$defs/duration"}
+      },
+      "minProperties": 1
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "dtype", "unit", "domain"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "dtype": {"enum": ["bool", "int64", "float32", "float64"]},
+        "unit": {"enum": ["price", "quantity", "currency", "return", "rate", "duration", "count", "dimensionless"]},
+        "domain": {"enum": ["global", "per_instrument", "cross_section", "per_venue", "per_channel"]}
+      }
+    },
+    "resource_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_nodes": {"type": "integer", "minimum": 1, "maximum": 4096},
+        "max_state_bytes_per_instrument": {"type": "integer", "minimum": 0},
+        "max_lookback_ns": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

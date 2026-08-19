@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/replay-policy/1.0.0",
+  "title": "Factor Harness ReplayPolicy",
+  "description": "Immutable Trade/Quote/L1 ordering, latency, quality, session, and rolling-window semantics.",
+  "x-fh-schema-id": "fh.replay-policy",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "late_data_policy", "duplicate_policy", "gap_policy",
+    "outside_session_policy", "feed_latency_ns", "decision_latency_ns",
+    "stale_quote_ns", "reset_on_session", "windows"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "late_data_policy": {"enum": ["reject", "ignore", "reorder_within_watermark"]},
+    "watermark_ns": {"type": ["integer", "null"], "minimum": 1},
+    "duplicate_policy": {"enum": ["reject", "ignore"]},
+    "gap_policy": {"enum": ["reject", "flag_and_recover_on_quote", "continue_flagged"]},
+    "outside_session_policy": {"enum": ["reject", "flag"]},
+    "feed_latency_ns": {"type": "integer", "minimum": 0},
+    "decision_latency_ns": {"type": "integer", "minimum": 0},
+    "stale_quote_ns": {"type": "integer", "minimum": 0},
+    "reset_on_session": {"type": "boolean"},
+    "windows": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$", "maxLength": 128},
+      "additionalProperties": {"$ref": "#/$defs/window"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"late_data_policy": {"const": "reorder_within_watermark"}}},
+      "then": {"required": ["watermark_ns"], "properties": {"watermark_ns": {"type": "integer", "minimum": 1}}},
+      "else": {"properties": {"watermark_ns": {"type": "null"}}}
+    }
+  ],
+  "$defs": {
+    "window": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind", "count"], "properties": {"kind": {"const": "event_count"}, "count": {"type": "integer", "minimum": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "duration_ns"], "properties": {"kind": {"const": "time"}, "duration_ns": {"type": "integer", "minimum": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "quantity_units"], "properties": {"kind": {"const": "volume"}, "quantity_units": {"type": "integer", "minimum": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "notional_units"], "properties": {"kind": {"const": "dollar"}, "notional_units": {"type": "integer", "minimum": 1}}}
+      ]
+    }
+  }
+}

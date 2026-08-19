@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "name": "price-momentum",
+  "version": "1.0.0",
+  "description": "Generate falsifiable medium-term price continuation hypotheses.",
+  "domains": ["daily", "price_volume"],
+  "mechanism_tags": ["momentum", "trend"],
+  "allowed_tools": [
+    "memory.search",
+    "candidate.compile",
+    "mining.optimize",
+    "mining.advance",
+    "mining.analyze_novelty",
+    "mining.fit_model",
+    "experiment.screen",
+    "experiment.evaluate",
+    "experiment.get",
+    "candidate.decide",
+    "research.finish",
+    "report.generate"
+  ],
+  "required_capabilities": [
+    "research:get_context",
+    "memory:search",
+    "candidate:compile",
+    "mining:optimize",
+    "mining:analyze",
+    "mining:fit_model",
+    "experiment:screen",
+    "experiment:selection",
+    "candidate:decide",
+    "report:generate"
+  ],
+  "resource_refs": [],
+  "instructions": "Start from a continuation mechanism, state the expected sign and invalidating regime, and compile a typed FactorSpec. Use the deterministic optimizer for window search. Reject or refine from Rust Evidence; never report an unverified IC."
+}

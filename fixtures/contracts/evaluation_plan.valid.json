@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "name": "default_factor_screen",
+  "label_spec_ref": "label:forward_mid_5m@v1",
+  "sample_policy": {
+    "exclude_quality_flags": ["INVALID_PRICE", "SEQUENCE_GAP", "STALE_QUOTE"],
+    "minimum_coverage": 0.95,
+    "minimum_samples": 1000
+  },
+  "metrics": [
+    {"id": "ic@1", "group_by": ["trading_date"]},
+    {"id": "rank_ic@1", "group_by": ["trading_date"]},
+    {"id": "quantile_return@1", "args": {"quantiles": 5}},
+    {"id": "turnover@1"},
+    {"id": "subperiod_stability@1"}
+  ],
+  "robustness": {
+    "slices": ["year", "volatility_regime"],
+    "parameter_perturbation": 0.1
+  },
+  "hard_gates": [
+    {"metric": "coverage@1", "op": ">=", "value": 0.95},
+    {"metric": "rank_ic@1", "op": ">", "value": 0.01}
+  ]
+}

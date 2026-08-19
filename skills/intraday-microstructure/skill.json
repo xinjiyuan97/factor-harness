@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "name": "intraday-microstructure",
+  "version": "1.0.0",
+  "description": "挖掘订单流、流动性与短周期反转的 L1 高频因子。",
+  "domains": ["hft", "l1", "microstructure", "trade_quote"],
+  "mechanism_tags": ["inventory", "liquidity", "order_flow", "reversal"],
+  "allowed_tools": [
+    "memory.search",
+    "candidate.compile",
+    "experiment.screen",
+    "hft.replay",
+    "hft.simulate",
+    "experiment.evaluate",
+    "experiment.get",
+    "candidate.decide",
+    "research.finish",
+    "report.generate"
+  ],
+  "required_capabilities": [
+    "research:get_context",
+    "memory:search",
+    "candidate:compile",
+    "hft:replay",
+    "hft:simulate",
+    "experiment:screen",
+    "experiment:selection",
+    "candidate:decide",
+    "report:generate"
+  ],
+  "resource_refs": [],
+  "instructions": "从订单流不平衡、做市库存、价差补偿或短期价格压力提出假设。廉价 batch proxy 通过后才能请求 hft.replay，再由 replay Evidence 请求 hft.simulate。必须检查 session、sequence gap、重复、乱序、quote stale、label coverage、latency、fee、slippage、capacity 和 adverse selection。当前只允许 conservative L1 fill，禁止声称 queue position 或 L2 撮合有效性。"
+}

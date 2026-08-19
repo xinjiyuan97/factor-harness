@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/simulation-policy/1.0.0",
+  "title": "Factor Harness SimulationPolicy",
+  "description": "Immutable L1 order latency, fee, participation, basic-fill, and capacity semantics.",
+  "x-fh-schema-id": "fh.simulation-policy",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "replay_configuration_hash", "order_entry_latency_ns",
+    "cancel_latency_ns", "minimum_resting_ns", "stale_quote_ns", "fee_schedule",
+    "fill_model", "max_participation_bps", "allow_partial_fills",
+    "cancel_at_session_end", "lot_size_units", "adverse_selection_horizon_ns",
+    "capital_base_notional_units"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "replay_configuration_hash": {"$ref": "#/$defs/content_hash"},
+    "order_entry_latency_ns": {"type": "integer", "minimum": 0},
+    "cancel_latency_ns": {"type": "integer", "minimum": 0},
+    "minimum_resting_ns": {"type": "integer", "minimum": 0},
+    "stale_quote_ns": {"type": "integer", "minimum": 0},
+    "fee_schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maker_numerator", "taker_numerator", "denominator", "minimum_fee_units"],
+      "properties": {
+        "maker_numerator": {"type": "integer"},
+        "taker_numerator": {"type": "integer"},
+        "denominator": {"type": "integer", "minimum": 1},
+        "minimum_fee_units": {"type": "integer", "minimum": 0}
+      }
+    },
+    "fill_model": {"const": "touch_conservative"},
+    "max_participation_bps": {"type": "integer", "minimum": 1, "maximum": 10000},
+    "allow_partial_fills": {"type": "boolean"},
+    "cancel_at_session_end": {"type": "boolean"},
+    "lot_size_units": {"type": "integer", "minimum": 1},
+    "adverse_selection_horizon_ns": {"type": "integer", "minimum": 0},
+    "capital_base_notional_units": {"type": "integer", "minimum": 1}
+  },
+  "$defs": {
+    "content_hash": {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"}
+  }
+}

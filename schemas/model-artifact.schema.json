@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/model-artifact/1.0.0",
+  "title": "Factor Harness ModelArtifact",
+  "description": "Immutable multi-factor combination model with training-only preprocessing and split lineage.",
+  "x-fh-schema-id": "fh.model-artifact",
+  "x-fh-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "method", "components", "coefficients", "intercept", "preprocessing",
+    "source_artifact_hash", "split_plan_hash", "training_view", "training_data_hash",
+    "training_row_count", "model_hash"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "method": {"$ref": "#/$defs/method"},
+    "components": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/hash"}},
+    "coefficients": {"type": "array", "minItems": 1, "items": {"type": "number"}},
+    "intercept": {"type": "number"},
+    "preprocessing": {"$ref": "#/$defs/preprocessing"},
+    "source_artifact_hash": {"$ref": "#/$defs/hash"},
+    "split_plan_hash": {"$ref": "#/$defs/hash"},
+    "training_view": {"enum": ["exploration", "selection"]},
+    "training_data_hash": {"$ref": "#/$defs/hash"},
+    "training_row_count": {"type": "integer", "minimum": 1},
+    "model_hash": {"$ref": "#/$defs/hash"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"},
+    "method": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"const": "equal_weight"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"const": "ic_weight"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "lambda"], "properties": {"kind": {"const": "ridge"}, "lambda": {"type": "number", "minimum": 0}}}
+      ]
+    },
+    "preprocessing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["components", "means", "scales", "zscore", "missing"],
+      "properties": {
+        "components": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/hash"}},
+        "means": {"type": "array", "minItems": 1, "items": {"type": "number"}},
+        "scales": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "zscore": {"type": "boolean"},
+        "clip_stddevs": {"type": "number", "exclusiveMinimum": 0},
+        "missing": {"enum": ["mean", "reject"]}
+      }
+    }
+  }
+}

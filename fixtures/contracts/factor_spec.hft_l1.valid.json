@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "name": "l1_mid_level",
+  "namespace": "research.hft",
+  "description": "L1 midpoint used by the deterministic replay/simulation conformance flow.",
+  "origin": {
+    "kind": "agent",
+    "research_run_id": "0198f2ab-1234-7abc-8def-1234567890ab"
+  },
+  "hypothesis_ref": "0198f2ab-1234-7abc-8def-1234567890ac",
+  "clock": {
+    "kind": "event",
+    "event_types": ["quote"],
+    "emit": {"kind": "each_event"}
+  },
+  "inputs": [
+    {
+      "alias": "quotes",
+      "dataset_ref": "dataset:quotes@v1",
+      "fields": ["instrument_id", "event_time", "available_at", "bid_price_units", "ask_price_units"]
+    }
+  ],
+  "parameters": {},
+  "expression": {
+    "root": "mid",
+    "nodes": [
+      {"id": "bid", "op": "input@1", "args": {"source": "quotes", "field": "bid_price_units"}},
+      {"id": "ask", "op": "input@1", "args": {"source": "quotes", "field": "ask_price_units"}},
+      {"id": "mid", "op": "mid@1", "inputs": ["bid", "ask"], "args": {}}
+    ]
+  },
+  "availability": {"decision_delay": "0ns", "late_data_policy": "reject"},
+  "null_policy": "propagate",
+  "warmup": {"min_observations": 1},
+  "output": {"name": "value", "dtype": "float64", "unit": "price", "domain": "per_instrument"},
+  "resource_limits": {"max_nodes": 16, "max_state_bytes_per_instrument": 1024},
+  "tags": ["hft", "l1", "mid"]
+}

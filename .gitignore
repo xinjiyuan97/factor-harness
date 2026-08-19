@@ -1,0 +1,77 @@
+# ── Operating systems ────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Editors and local tooling ────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ── Rust / Cargo ─────────────────────────────────────────────────────────────
+/target/
+**/*.rs.bk
+*.pdb
+
+# Cargo.lock is intentionally tracked: this workspace ships runnable CLI and
+# Python bindings, so dependency resolution should remain reproducible.
+
+# ── Python / maturin ─────────────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.dylib
+*.dll
+*.egg-info/
+.eggs/
+build/
+dist/
+wheels/
+pip-wheel-metadata/
+
+# ── Test, lint and type-check caches ─────────────────────────────────────────
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pytype/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# ── Notebooks ────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Local configuration and secrets ─────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Factor Harness runtime output ────────────────────────────────────────────
+/workspace/
+/workspaces/
+/.workspaces/
+/reports/
+/artifacts/
+/runs/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+
+# Keep Arrow/Parquet files trackable: checked-in golden fixtures may use them.
+
+# ── Logs and temporary files ─────────────────────────────────────────────────
+*.log
+*.tmp
+*.temp
+*.bak

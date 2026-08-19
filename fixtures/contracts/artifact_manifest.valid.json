@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "experiment_result",
+  "experiment_id": "0198f2ab-1234-7abc-8def-1234567890af",
+  "attempt_id": "0198f2ab-1234-7abc-8def-1234567890b0",
+  "inputs": {
+    "snapshot_manifest_hash": "blake3:4444444444444444444444444444444444444444444444444444444444444444",
+    "plan_hash": "blake3:5555555555555555555555555555555555555555555555555555555555555555",
+    "split_plan_hash": "blake3:6666666666666666666666666666666666666666666666666666666666666666",
+    "evaluation_plan_hash": "blake3:7777777777777777777777777777777777777777777777777777777777777777",
+    "engine_build_id": "factor-harness/0.1.0+dev"
+  },
+  "outputs": [
+    {
+      "role": "factor_values",
+      "content_hash": "blake3:8888888888888888888888888888888888888888888888888888888888888888",
+      "uri": "artifacts/experiments/0198f2ab-1234-7abc-8def-1234567890af/factor-values.parquet",
+      "size_bytes": 2048,
+      "row_count": 2,
+      "schema_fingerprint": "blake3:9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  ],
+  "complete": true,
+  "manifest_hash": "blake3:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

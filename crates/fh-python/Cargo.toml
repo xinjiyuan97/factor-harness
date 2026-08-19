@@ -1,0 +1,27 @@
+[package]
+name = "fh-python"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+fh-data = { path = "../fh-data" }
+fh-compiler = { path = "../fh-compiler" }
+fh-agent-api = { path = "../fh-agent-api" }
+fh-eval = { path = "../fh-eval" }
+fh-experiment = { path = "../fh-experiment" }
+fh-ir = { path = "../fh-ir" }
+fh-labels = { path = "../fh-labels" }
+fh-mining = { path = "../fh-mining" }
+fh-policy = { path = "../fh-policy" }
+fh-schema = { path = "../fh-schema" }
+fh-types = { path = "../fh-types" }
+pyo3 = { workspace = true, features = ["extension-module"] }
+serde_json.workspace = true
+
+[lints]
+workspace = true

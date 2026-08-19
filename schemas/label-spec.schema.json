@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factor-harness.dev/schemas/label-spec/1.1.0",
+  "title": "Factor Harness LabelSpec",
+  "description": "Forward-looking label definition isolated from factor execution.",
+  "x-fh-schema-id": "fh.label-spec",
+  "x-fh-schema-version": "1.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "clock",
+    "observation_price",
+    "horizon",
+    "target_price",
+    "return_kind",
+    "session_crossing",
+    "censor_policy",
+    "minimum_quote_age"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 128},
+    "clock": {"$ref": "#/$defs/clock"},
+    "observation_price": {"$ref": "#/$defs/price_basis"},
+    "horizon": {"$ref": "#/$defs/horizon"},
+    "target_price": {"$ref": "#/$defs/price_basis"},
+    "return_kind": {"enum": ["simple", "log", "difference"]},
+    "session_crossing": {"enum": ["allow", "invalidate"]},
+    "censor_policy": {"enum": ["mark_invalid", "drop"]},
+    "minimum_quote_age": {"$ref": "#/$defs/duration"}
+  },
+  "$defs": {
+    "duration": {"type": "string", "pattern": "^(0ns|[1-9][0-9]*(ns|us|ms|s|m|h|d))$"},
+    "clock": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"const": "bar"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"const": "event"}}}
+      ]
+    },
+    "price_basis": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {"kind": {"enum": ["close", "mid", "microprice"]}}},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "side"],
+          "properties": {
+            "kind": {"const": "next_executable"},
+            "side": {"enum": ["buy", "sell", "signal_dependent", "exit"]}
+          }
+        }
+      ]
+    },
+    "horizon": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "duration"],
+          "properties": {"kind": {"const": "calendar_time"}, "duration": {"$ref": "#/$defs/duration"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "duration"],
+          "properties": {"kind": {"const": "trading_time"}, "duration": {"$ref": "#/$defs/duration"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "count"],
+          "properties": {"kind": {"const": "event_count"}, "count": {"type": "integer", "minimum": 1}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "quantity_units"],
+          "properties": {"kind": {"const": "volume"}, "quantity_units": {"type": "integer", "minimum": 1}}
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[package]
+name = "fh-eval"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+fh-ir = { path = "../fh-ir" }
+fh-labels = { path = "../fh-labels" }
+fh-types = { path = "../fh-types" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+
+[lints]
+workspace = true

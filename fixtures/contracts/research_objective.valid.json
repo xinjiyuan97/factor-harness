@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "name": "discover_daily_equity_factors",
+  "market_scope": {
+    "venues": ["XSHG", "XSHE"],
+    "universe_ref": "universe:tradable@v1"
+  },
+  "data_scope": {
+    "datasets": ["dataset:bars_1d@v1"],
+    "snapshot_id": "0198f2ab-1234-7abc-8def-1234567890ad"
+  },
+  "prediction": {
+    "label_spec_ref": "label:forward_return_5d@v1",
+    "expected_horizons": ["5d", "20d"]
+  },
+  "constraints": {
+    "max_turnover": 10.0,
+    "max_pairwise_correlation": 0.7,
+    "require_cost_adjusted": true
+  },
+  "budget": {
+    "max_candidates": 100,
+    "max_experiments": 250,
+    "max_scan_bytes": 200000000000,
+    "max_cpu_seconds": 72000,
+    "max_wall_seconds": 21600,
+    "max_selection_accesses": 20,
+    "max_locked_test_accesses": 1,
+    "max_agent_tokens": 1000000
+  },
+  "stop_conditions": {
+    "target_promoted_candidates": 5,
+    "stop_when_no_improvement_rounds": 8
+  },
+  "policy_ref": "promotion:equity_default@v1"
+}

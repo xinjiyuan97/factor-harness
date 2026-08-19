@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "name": "news-policy-event",
+  "version": "1.0.0",
+  "description": "挖掘新闻、公告与政策冲击的可交易事件因子。",
+  "domains": ["event", "news", "policy", "pit"],
+  "mechanism_tags": ["event_drift", "information_diffusion", "policy_shock", "sentiment"],
+  "allowed_tools": [
+    "information.summary",
+    "memory.search",
+    "candidate.compile",
+    "mining.optimize",
+    "mining.advance",
+    "mining.analyze_novelty",
+    "mining.fit_model",
+    "experiment.screen",
+    "experiment.evaluate",
+    "experiment.get",
+    "candidate.decide",
+    "research.finish",
+    "report.generate"
+  ],
+  "required_capabilities": [
+    "research:get_context",
+    "catalog:read_summary",
+    "memory:search",
+    "candidate:compile",
+    "mining:optimize",
+    "mining:analyze",
+    "mining:fit_model",
+    "experiment:screen",
+    "experiment:selection",
+    "candidate:decide",
+    "report:generate"
+  ],
+  "resource_refs": [],
+  "instructions": "先调用 information.summary 检查覆盖、延迟、修订、撤稿、去重和实体关联质量。新闻假设必须区分 published_at、received_at 与 available_at；政策假设必须明确使用 announced 还是 effective 口径。不得把原文、headline 或模型生成的情绪解释为事实，也不得忽略 content hash、revision 和 extractor 血缘。用固定 EventFeaturePlan 聚合事件，再与价格、流动性或基本面形成可证伪交互；只依据 Rust Evidence 晋级。"
+}

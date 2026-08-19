@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "name": "momentum_20d",
+  "namespace": "research.equity",
+  "description": "Cross-sectional rank of trailing twenty-session close return.",
+  "origin": {
+    "kind": "agent",
+    "research_run_id": "0198f2ab-1234-7abc-8def-1234567890ab"
+  },
+  "hypothesis_ref": "0198f2ab-1234-7abc-8def-1234567890ac",
+  "clock": {
+    "kind": "bar",
+    "interval": "1d",
+    "phase": "close"
+  },
+  "universe_ref": "universe:tradable@v1",
+  "inputs": [
+    {
+      "alias": "bars",
+      "dataset_ref": "dataset:bars_1d@v1",
+      "fields": ["event_time", "available_at", "instrument_id", "close_units"]
+    }
+  ],
+  "parameters": {
+    "periods": {"type": "int", "value": 20}
+  },
+  "expression": {
+    "root": "rank",
+    "nodes": [
+      {"id": "close", "op": "input@1", "args": {"source": "bars", "field": "close_units"}},
+      {"id": "ret", "op": "return@1", "inputs": ["close"], "args": {"periods": "$periods"}},
+      {"id": "rank", "op": "rank_cs@1", "inputs": ["ret"], "args": {"method": "average"}}
+    ]
+  },
+  "availability": {
+    "decision_delay": "0ns",
+    "late_data_policy": "reject"
+  },
+  "null_policy": "propagate",
+  "warmup": {"min_observations": 21},
+  "output": {
+    "name": "value",
+    "dtype": "float64",
+    "unit": "dimensionless",
+    "domain": "cross_section"
+  },
+  "resource_limits": {
+    "max_nodes": 64,
+    "max_state_bytes_per_instrument": 4096
+  },
+  "tags": ["momentum", "cross-section"]
+}

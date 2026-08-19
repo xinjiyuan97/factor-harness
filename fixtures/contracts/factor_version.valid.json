@@ -1,0 +1,32 @@
+{
+  "id": "0198f2ab-1234-7abc-8def-1234567890b1",
+  "version_hash": "blake3:3333333333333333333333333333333333333333333333333333333333333333",
+  "factor_spec_hash": "blake3:4444444444444444444444444444444444444444444444444444444444444444",
+  "plan_hash": "blake3:3333333333333333333333333333333333333333333333333333333333333333",
+  "state": "active",
+  "healthy": true,
+  "health_reason": null,
+  "promotions": [
+    {
+      "run_id": "0198f2ab-1234-7abc-8def-1234567890b2",
+      "candidate_id": "0198f2ab-1234-7abc-8def-1234567890b3",
+      "decision_id": "0198f2ab-1234-7abc-8def-1234567890b4",
+      "snapshot_id": "0198f2ab-1234-7abc-8def-1234567890b0",
+      "evidence": [
+        {
+          "evidence_id": "0198f2ab-1234-7abc-8def-1234567890b5",
+          "experiment_id": "0198f2ab-1234-7abc-8def-1234567890b6",
+          "artifact_manifest_hash": "blake3:5555555555555555555555555555555555555555555555555555555555555555",
+          "split_plan_hash": "blake3:6666666666666666666666666666666666666666666666666666666666666666",
+          "evaluation_plan_hash": "blake3:7777777777777777777777777777777777777777777777777777777777777777",
+          "simulation_policy_hash": null,
+          "engine_build_id": "factor-harness-conformance-v1",
+          "view": "selection"
+        }
+      ],
+      "created_at": "2026-08-14T10:10:00Z"
+    }
+  ],
+  "created_at": "2026-08-14T10:10:00Z",
+  "updated_at": "2026-08-14T10:10:00Z"
+}

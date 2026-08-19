@@ -1,0 +1,24 @@
+[package]
+name = "fh-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "fh"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+fh-data = { path = "../fh-data" }
+fh-compiler = { path = "../fh-compiler" }
+fh-eval = { path = "../fh-eval" }
+fh-experiment = { path = "../fh-experiment" }
+fh-labels = { path = "../fh-labels" }
+fh-operators = { path = "../fh-operators" }
+fh-types = { path = "../fh-types" }
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

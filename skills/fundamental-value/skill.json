@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "name": "fundamental-value",
+  "version": "1.0.0",
+  "description": "挖掘估值、质量和基本面修订类 PIT 因子。",
+  "domains": ["daily", "fundamental", "pit"],
+  "mechanism_tags": ["quality", "revision", "value"],
+  "allowed_tools": [
+    "memory.search",
+    "candidate.compile",
+    "mining.optimize",
+    "mining.advance",
+    "mining.analyze_novelty",
+    "mining.fit_model",
+    "experiment.screen",
+    "experiment.evaluate",
+    "experiment.get",
+    "candidate.decide",
+    "research.finish",
+    "report.generate"
+  ],
+  "required_capabilities": [
+    "research:get_context",
+    "memory:search",
+    "candidate:compile",
+    "mining:optimize",
+    "mining:analyze",
+    "mining:fit_model",
+    "experiment:screen",
+    "experiment:selection",
+    "candidate:decide",
+    "report:generate"
+  ],
+  "resource_refs": [],
+  "instructions": "所有基本面假设都必须使用 revision-aware PIT 数据，同时满足 effective_at 不晚于观察时点且 available_at 不晚于决策时点。区分价值、质量、增长和预期修订机制，明确行业、规模和生命周期状态可能造成的失效。禁止把最新财报回填到历史，也不能用当前指数成分替代历史 Universe。参数搜索和中性化只能在固定训练计划内完成，结论必须引用 Harness Evidence。"
+}
